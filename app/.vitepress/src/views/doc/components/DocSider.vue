@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vitepress';
-import { ORadioGroup, ORadio, OIcon, useMessage } from '@opensig/opendesign';
+import { ORadioGroup, ORadio, useMessage } from '@opensig/opendesign';
 
 import SearchInput from '@/components/SearchInput.vue';
 import DocVersion from './DocVersion.vue';
-import DocVersionMobile from './DocVersionMobile.vue';
 import DocMenu from './DocMenu.vue';
-import DocSiderResizeBar from './DocSiderResizeBar.vue';
-
-import IconExpand from '~icons/app/icon-expand.svg';
 
 import { data as versions } from '@/config/version.data';
 import { findNode } from '@/utils/tree';
@@ -21,7 +17,7 @@ import { useViewStore } from '@/stores/view';
 import { useVersionStore } from '@/stores/version';
 
 const { locale, t } = useLocale();
-const { lePad, isPhone } = useScreen();
+const { isPhone } = useScreen();
 const message = useMessage(null);
 const nodeStore = useNodeStore();
 const router = useRouter();
@@ -29,11 +25,6 @@ const route = useRoute();
 const searchStore = useSearchingStore();
 const viewStore = useViewStore();
 const versionStore = useVersionStore();
-
-const isSidebarHidden = ref(true);
-const switchMenu = () => {
-  isSidebarHidden.value = !isSidebarHidden.value;
-};
 
 // -------------------- 文档类型 --------------------
 const docType = ref(versionStore.isLite ? 'lite' : '');
@@ -137,7 +128,6 @@ watch(
   () => {
     menuVal.value = nodeStore?.currentNode?.id || '';
     updateExpandedKeys();
-    isSidebarHidden.value = true;
   },
   {
     immediate: true,
@@ -146,33 +136,9 @@ watch(
 </script>
 
 <template>
-  <template v-if="isPhone">
-    <div class="doc-sidebar-top-mb">
-      <div class="sidebar-top">
-        <div class="menu-opener-mb" :class="{ 'menu-opener-mb-active': !isSidebarHidden }">
-          <OIcon class="icon-expand" @click="switchMenu"><IconExpand /></OIcon>
-          <p class="manual-name">{{ nodeStore.manualNode?.label }}</p>
-        </div>
-        <DocVersionMobile v-if="versionStore.version !== 'common'" :version="versionStore.prefixVersion" />
-      </div>
-    </div>
-    <div class="doc-sidebar-mb" :class="{ 'is-closed': isSidebarHidden }">
-      <div v-if="versionStore.version !== 'common'" class="doc-sidebar-header" :class="{ 'no-doc-type': !showDocType }">
-        <ORadioGroup v-if="showDocType" v-model="docType" :disabled="viewStore.isNoMenuView" @change="onChangeDocType">
-          <ORadio value="">{{ t('docs.enterprise') }}</ORadio>
-          <ORadio value="lite">{{ t('docs.lite') }}</ORadio>
-        </ORadioGroup>
-      </div>
-      <SearchInput :disabled="viewStore.isNoMenuView" />
-      <ClientOnly>
-        <DocMenu v-model="menuVal" v-model:expanded="menuExpandedKeys" :items="menuItems" @change="onMenuChange" @loaded="viewStore.isPageLoaded = true" />
-      </ClientOnly>
-    </div>
-  </template>
-
-  <div v-else class="doc-sidebar" :class="{ 'is-closed': lePad && isSidebarHidden }">
+  <div class="doc-sidebar">
     <div v-if="versionStore.version !== 'common'" class="doc-sidebar-header" :class="{ 'no-doc-type': !showDocType }">
-      <DocVersion :version="versionStore.prefixVersion" />
+      <DocVersion v-if="!isPhone" :version="versionStore.prefixVersion" />
       <ORadioGroup v-if="showDocType" v-model="docType" :disabled="viewStore.isNoMenuView" @change="onChangeDocType">
         <ORadio value="">{{ t('docs.enterprise') }}</ORadio>
         <ORadio value="lite">{{ t('docs.lite') }}</ORadio>
@@ -180,67 +146,22 @@ watch(
     </div>
     <SearchInput :disabled="viewStore.isNoMenuView" />
     <ClientOnly>
-      <DocMenu
-        v-model="menuVal"
-        v-model:expanded="menuExpandedKeys"
-        :items="menuItems"
-        :menu-width="`${viewStore.siderWidth}px`"
-        @change="onMenuChange"
-        @loaded="viewStore.isPageLoaded = true"
-      />
+      <DocMenu v-model="menuVal" v-model:expanded="menuExpandedKeys" :items="menuItems" @change="onMenuChange" @loaded="viewStore.isPageLoaded = true" />
     </ClientOnly>
-
-    <div class="doc-sider-opener" @click="switchMenu">
-      <div class="opener-thumb"></div>
-    </div>
-
-    <DocSiderResizeBar />
   </div>
-
-  <div class="aside-mask" @click="switchMenu"></div>
 </template>
 
 <style lang="scss" scoped>
 .doc-sidebar {
-  position: fixed;
-  top: var(--layout-header-height);
-  z-index: 35;
-  bottom: 0;
-  left: 0;
-  padding-left: var(--layout-doc-menu-offset-left);
-  padding-top: var(--layout-doc-padding-top);
-  padding-bottom: var(--layout-doc-padding-top);
-
-  @include respond('<=pad') {
-    bottom: 0;
-    background-color: var(--o-color-fill2);
-    padding-left: 24px;
-    padding-right: 24px;
-    padding-top: 24px;
-    padding-bottom: 24px;
-  }
-
-  :deep(.doc-menu-wrapper) {
-    height: calc(100% - 150px);
-
-    @include respond('<=pad') {
-      height: calc(100% - 132px);
-
-      .o-scroller {
-        padding-right: 24px;
-      }
-    }
-  }
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .doc-sidebar-header {
   display: flex;
   flex-direction: column;
-  margin-bottom: 24px;
-
-  @include respond('<=laptop') {
-    margin-bottom: 16px;
-  }
+  margin-bottom: var(--o-gap-32px);
 }
 
 .doc-sidebar-header.no-doc-type {
@@ -255,156 +176,8 @@ watch(
   }
 }
 
-.doc-sider-opener {
-  --thumb-height: 32px;
-  --thumb-width: 3px;
-  --padding-h: 16px;
-  --padding-l: 6px;
-  --padding-r: 6px;
-  --height: calc(var(--padding-h) * 2 + var(--thumb-height));
-  background-color: var(--o-color-fill2);
-  cursor: pointer;
-  font-size: 24px;
-  padding: var(--padding-h);
-  padding-left: var(--padding-l);
-  padding-right: var(--padding-r);
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translate(100%, -50%);
-  transition:
-    background-color 0.2s linear,
-    border-radius 0.5s linear;
-  z-index: 5;
-  border-radius: 0 var(--o-radius-s) var(--o-radius-s) 0;
-  margin-right: 1px;
-
-  @include hover {
-    :deep(.opener-thumb) {
-      background-color: var(--o-color-primary1);
-    }
-  }
-
-  @include respond('>pad') {
-    display: none;
-  }
-
-  @include respond('phone') {
-    display: none;
-  }
-}
-
-.opener-thumb {
-  background-color: var(--o-color-info3);
-  border-radius: 100px;
-  height: var(--thumb-height);
-  width: var(--thumb-width);
-}
-
-.doc-sidebar.is-closed {
-  transform: translate(-100%);
-  .menu-opener {
-    border-radius: 0 var(--o-radius-s) var(--o-radius-s) 0;
-    box-shadow: var(--o-shadow-2);
-
-    @include hover {
-      :deep(.opener-thumb) {
-        background-color: var(--o-color-primary1);
-      }
-    }
-  }
-  & + .aside-mask {
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-.doc-sidebar.is-closed + .aside-mask {
-  opacity: 0;
-}
-
-.doc-sidebar-top-mb {
-  width: 100%;
-  position: fixed;
-  z-index: 35;
-  top: var(--layout-header-height);
-  left: 0;
-  box-shadow: var(--o-shadow-1);
-}
-
-.sidebar-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 24px;
-  background-color: var(--o-color-fill2);
-  box-shadow: var(--o-shadow-2);
-}
-
-.menu-opener-mb {
-  display: flex;
-  align-items: center;
-  color: var(--o-color-info1);
-
-  .icon-expand {
-    font-size: 24px;
-  }
-}
-
-.menu-opener-mb-active {
-  .o-icon {
-    transform: rotate(-180deg);
-  }
-}
-
-.doc-sidebar-mb {
-  width: 320px;
-  height: calc(100% - var(--layout-header-height) - 48px);
-  background-color: var(--o-color-fill2);
-  padding: 16px 24px;
-  position: fixed;
-  z-index: 35;
-  top: calc(var(--layout-header-height) + 48px);
-  left: 0;
-
-  :deep(.doc-menu-wrapper) {
-    height: calc(100% - 86px);
-  }
-}
-
-.doc-sidebar-mb.is-closed {
-  transform: translate(-100%);
-  & + .aside-mask {
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-.doc-sidebar-mb.is-closed + .aside-mask {
-  opacity: 0;
-}
-
-.aside-mask {
-  background-color: var(--o-color-mask1);
-  bottom: 0;
-  content: '';
-  left: 0;
-  opacity: 0;
-  pointer-events: none;
-  position: fixed;
-  right: 0;
-  top: 0;
-  transition: var(--all-transition);
-  z-index: 34;
-
-  @include respond('<=pad') {
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-
-.manual-name {
-  margin-left: 8px;
-  @include h1;
+:deep(.doc-menu-wrapper) {
+  flex: 1;
+  min-height: 0;
 }
 </style>

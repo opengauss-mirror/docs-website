@@ -108,6 +108,18 @@ export default {
         }
       });
 
+      // 修复 HTML 表格内的空行导致 markdown-it 将单个 <table> 拆分为多个 html_block，
+      // 从而使 MarkdownTable 包裹标签不匹配的问题
+      md.core.ruler.before('normalize', 'fix-table-blank-lines', (state) => {
+        const src = state.src.replace(/<table\b[\s\S]*?<\/table>/gi, (match) =>
+          match.replace(/\n\s*\n/g, '\n')
+        );
+        state.src = src;
+        if (state.env.content) {
+          state.env.content = src;
+        }
+      });
+
       // 处理表格内的{}
       md.core.ruler.before('inline', 'td_replace', function (state) {
         let tdOpen = false;
@@ -201,26 +213,6 @@ export default {
         return escapedContent;
       };
 
-      // 标题处理
-      md.renderer.rules.heading_open = function (tokens, idx, options, _, self) {
-        const aIndex = tokens[idx].attrIndex('id');
-        const id = tokens[idx].attrs?.[aIndex]?.[1];
-        const tag = tokens[idx].tag;
-        const render = self.renderToken(tokens, idx, options);
-        return `${render}${tag === 'h1' || tag === 'h2' ? `<MarkdownTitle title-id="${id || ''}" :pin="false">` : ''}`;
-      };
-
-      md.renderer.rules.heading_close = function (tokens, idx, options, _, self) {
-        const tag = tokens[idx].tag;
-        return `${tag === 'h1' || tag === 'h2' ? '</MarkdownTitle>' : ''}${self.renderToken(tokens, idx, options)}`;
-      };
-
-      // 图片
-      const imageRender = md.renderer.rules.image;
-      md.renderer.rules.image = (...args) => {
-        return `<MarkdownImage>${imageRender!!(...args)}</MarkdownImage>`;
-      };
-
       // 链接
       const linkOpenRender = md.renderer.rules.link_open;
       md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
@@ -243,13 +235,10 @@ export default {
           .replace(/\s+(width|height|style|valign|align|headers)=['|"](.*?)['|"]/g, '')
           .replace(/<a([^>]*?)href\s*=\s*['"](?!(?:https?:)?\/\/)([^'"]+)\.md(#.*?)?['"]([^>]*?)>/gi, '<a$1href="$2.html$3"$4>');
 
-        const renderContent = defaultHtmlBlockRender!!(tokens, idx, options, env, self);
-        if (renderContent.includes('<img')) {
-          return renderContent.replace(/(<img\s[^>]*>\s*<\/img>|<img\s[^>]*\/?>)/gi, '<MarkdownImage>$1</MarkdownImage>');
-        }
+        let renderContent = defaultHtmlBlockRender!!(tokens, idx, options, env, self);
 
         if (/<a([^>]*?)href\s*=\s*['"]([^'"]*\/docs-lite\/[^'"]*)['"]([^>]*?)>/gi.test(renderContent)) {
-          return renderContent.replace(/<a([^>]*?)href\s*=\s*['"]([^'"]*?)['"]([^>]*?)>/gi, (_, before, href, after) => {
+          renderContent = renderContent.replace(/<a([^>]*?)href\s*=\s*['"]([^'"]*?)['"]([^>]*?)>/gi, (_, before, href, after) => {
             const version = env.relativePath.split('/')[2].replace('-lite', '');
             const lang = href.includes('/zh/') ? 'zh' : 'en';
             const [__, joinPath] = href.split(lang);
@@ -267,13 +256,10 @@ export default {
           .replace(/\s+(width|height|style|valign|align|headers)=['|"](.*?)['|"]/g, '')
           .replace(/<a([^>]*?)href\s*=\s*['"](?!(?:https?:)?\/\/)([^'"]+)\.md(#.*?)?['"]([^>]*?)>/gi, '<a$1href="$2.html$3"$4>');
 
-        const renderContent = defaultHtmlInlineRender!!(tokens, idx, options, env, self);
-        if (renderContent.includes('<img')) {
-          return `<MarkdownImage>${renderContent}</MarkdownImage>`;
-        }
-
+        let renderContent = defaultHtmlInlineRender!!(tokens, idx, options, env, self);
+        
         if (/<a([^>]*?)href\s*=\s*['"]([^'"]*\/docs-lite\/[^'"]*)['"]([^>]*?)>/gi.test(renderContent)) {
-          return renderContent.replace(/<a([^>]*?)href\s*=\s*['"]([^'"]*?)['"]([^>]*?)>/gi, (_, before, href, after) => {
+          renderContent = renderContent.replace(/<a([^>]*?)href\s*=\s*['"]([^'"]*?)['"]([^>]*?)>/gi, (_, before, href, after) => {
             const version = env.relativePath.split('/')[2].replace('-lite', '');
             const lang = href.includes('/zh/') ? 'zh' : 'en';
             const [__, joinPath] = href.split(lang);

@@ -12,14 +12,11 @@ import '@opendesign-plus/components/styles';
 import '@opensig/opendesign/es/theme/openeuler/index.scss';
 import '@opensig/opendesign-token/themes/g.light.token.css';
 import '@opensig/opendesign-token/themes/g.dark.token.css';
-import '@/assets/style/markdown.scss';
 import '@/assets/style/global.scss';
 import '@/assets/style/element-plus/index.scss';
 
 import { initOpenDesignAnalytics } from '@opendesign-plus/plugins/analytics'
 
-import MarkdownTitle from '@/components/markdown/MarkdownTitle.vue';
-import MarkdownImage from '@/components/markdown/MarkdownImage.vue';
 import { removeCustomCookie } from '@/utils/cookie';
 import { BAIDU_HM } from '@/config/urls';
 import { request } from '@/shared/axios';
@@ -38,11 +35,6 @@ export default {
     });
 
     app.use(i18n);
-
-    // 注册组件
-    app.component('MarkdownTitle', MarkdownTitle);
-    app.component('MarkdownImage', MarkdownImage);
-
     app.use(initOpenDesignAnalytics, {
       appKey: 'openGauss',
       service: 'docs',

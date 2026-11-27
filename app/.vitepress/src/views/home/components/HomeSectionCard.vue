@@ -112,6 +112,10 @@ onMounted(() => {
   font-size: 40px;
   margin-bottom: 8px;
 
+  :deep(svg) {
+    fill: currentColor;
+  }
+
   @include respond('<=laptop') {
     font-size: 32px;
   }

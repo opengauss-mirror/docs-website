@@ -12,7 +12,7 @@ const appearanceStore = useAppearance();
 </script>
 
 <template>
-  <ContentWrapper class="result-404">
+  <div class="result-404">
     <OResult>
       <template #image>
         <slot name="image">
@@ -26,7 +26,7 @@ const appearanceStore = useAppearance();
         </a>
       </template>
     </OResult>
-  </ContentWrapper>
+  </div>
 </template>
 
 <style lang="scss" scoped>
@@ -36,6 +36,7 @@ const appearanceStore = useAppearance();
   display: flex;
   justify-content: center;
   align-items: center;
+  color: var(--o-color-fill1);
 
   :deep(.o-result-image) {
     --result-image-height: auto;

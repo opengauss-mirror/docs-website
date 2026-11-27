@@ -86,6 +86,8 @@ onMounted(() => {
   align-items: center;
   cursor: pointer;
   color: var(--o-color-info1);
+  font-weight: 500;
+  @include text2;
 
   @include hover {
     .version-text {
@@ -96,11 +98,9 @@ onMounted(() => {
 
 .version-title {
   white-space: pre;
-  @include text1;
 }
 
 .version-text {
-  @include text1;
   margin-right: 8px;
 }
 
@@ -113,6 +113,7 @@ onMounted(() => {
 }
 
 .version-dropdown-active {
+  font-weight: 600;
   color: var(--o-color-primary1);
   background-color: var(--o-color-control3-light);
   @include hover {
@@ -132,9 +133,6 @@ onMounted(() => {
   white-space: nowrap;
   --dropdown-item-justify: flex-start;
   --dropdown-item-padding: 7px 12px;
-  @include hover {
-    background-color: var(--o-color-control4-light);
-  }
 }
 
 .o-dropdown-item-en {

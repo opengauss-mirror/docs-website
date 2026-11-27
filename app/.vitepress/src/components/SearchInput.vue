@@ -34,6 +34,12 @@ const searchStore = useSearchingStore();
 // 本次搜索值
 const searchValue = ref('');
 
+watch(() => searchStore.isSearching, (val) => {
+  if (!val) {
+    clearSearchDoc();
+  }
+})
+
 // -------------------- 回车搜索文档 --------------------
 const enterSearchDoc = () => {
   clearTimeout(timer);
@@ -139,12 +145,6 @@ onClickOutside(
   }
 );
 
-watch(searchValue, () => {
-  if (!searchValue.value.trim()) {
-    clearSearchDoc();
-  }
-});
-
 const inputContainerRef = ref<HTMLElement>();
 const { width } = useElementSize(inputContainerRef);
 const inputWidth = computed(() => {
@@ -171,7 +171,6 @@ const reportDocSearch = () => {
       ref="inputRef"
       :style="{ width: '100%' }"
       v-model="searchValue"
-      size="large"
       :disabled="disabled"
       :placeholder="t('docs.innerInputTip')"
       @keyup.enter="enterSearchDoc"
@@ -180,7 +179,7 @@ const reportDocSearch = () => {
       @input="onInputValueInput"
     >
       <template #prefix>
-        <OIcon :style="{ fontSize: '24px' }">
+        <OIcon :style="{ fontSize: '16px' }">
           <IconSearch />
         </OIcon>
       </template>
@@ -216,16 +215,7 @@ const reportDocSearch = () => {
     transition: width var(--o-easing-standard-in) var(--o-duration-m2);
   }
 
-  margin-bottom: 24px;
-  height: 40px;
-
-  @include respond('<=laptop') {
-    margin-bottom: 16px;
-
-    .o-icon {
-      font-size: 16px;
-    }
-  }
+  margin-bottom: var(--o-gap-24px);
 }
 
 .search-panel {

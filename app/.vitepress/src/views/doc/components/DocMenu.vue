@@ -22,10 +22,10 @@ const props = defineProps({
     type: Array as PropType<string[]>,
     default: () => [],
   },
-  // 菜单宽度
+  // 菜单宽度（默认跟随 ODocLayout 目录栏宽度，拖拽调宽时联动）
   menuWidth: {
     type: String,
-    default: '272px',
+    default: 'var(--o-doc-layout-sider-content-width, 272px)',
   },
 });
 
@@ -44,7 +44,7 @@ provide('menuValue', readonly(menuValue));
 provide('menuExpanded', readonly(expanded));
 provide('getMenuScrollerEl', () => menuScrollerRef.value?.getContainerEl());
 
-onMounted(async () => { 
+onMounted(async () => {
   await nextTick();
   emits('loaded');
 });
@@ -53,7 +53,14 @@ onMounted(async () => {
 <template>
   <div class="doc-menu-wrapper">
     <OScroller ref="menuScrollerRef" show-type="hover" size="small" disabled-x auto-update-on-scroll-size>
-      <OMenu v-model="menuValue" v-model:expanded="expanded" class="doc-menu" size="small" @change="(val: string) => emits('change', val)" arrow-position="left">
+      <OMenu
+        v-model="menuValue"
+        v-model:expanded="expanded"
+        class="doc-menu"
+        size="small"
+        @change="(val: string) => emits('change', val)"
+        arrow-position="left"
+      >
         <template v-for="node in items" :key="node.id">
           <div class="doc-menu-title-item">{{ node.label }}</div>
           <DocMenuItem v-for="child in node.children" :key="child.id" :node="child" />
@@ -66,6 +73,18 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .o-scroller {
   height: 100%;
+  margin-right: -14px;
+  padding-right: 14px;
+
+  @include respond('<=laptop') {
+    margin-right: -12px;
+    padding-right: 12px;
+  }
+
+  @include respond('phone') {
+    margin-right: -8px;
+    padding-right: 8px;
+  }
 }
 
 .doc-menu {
@@ -79,13 +98,18 @@ onMounted(async () => {
 
 .doc-menu-title-item {
   --menu-item-level-indent: 0;
-  padding: 7px 7px 7px 4px;
-  font-size: 14px;
-  line-height: 22px;
+  padding: 4px 0px 11px 0;
+  margin-top: var(--o-gap-16px);
+  font-size: 16px;
+  line-height: 24px;
   font-weight: 600;
   color: var(--o-color-info2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.doc-menu-title-item:first-child {
+  margin-top: 0;
 }
 </style>
