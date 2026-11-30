@@ -64,7 +64,7 @@ const resetVersion = () => {
 
 <template>
   <div class="version-wrap" @click="versionVisible = true">
-    <span class="version-text">{{ version.replace(/_/g, ' ') }}</span>
+    <span class="version-text">{{ version.replace(/_/g, ' ') || t('docs.version1') }}</span>
     <OIcon class="icon"><IconChevronDown /></OIcon>
   </div>
 

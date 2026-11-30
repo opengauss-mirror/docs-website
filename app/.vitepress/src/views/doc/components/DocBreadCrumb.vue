@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { useRouter } from 'vitepress';
+import { useData, useRouter } from 'vitepress';
 import { OBreadcrumb, OBreadcrumbItem, OIcon } from '@opensig/opendesign';
 
 import IconChevronRight from '~icons/app/icon-chevron-right.svg';
@@ -10,20 +9,10 @@ import { useSearchingStore } from '@/stores/common';
 import { useNodeStore } from '@/stores/node';
 import { useViewStore } from '@/stores/view';
 
+const { page } = useData();
 const { locale, t } = useLocale();
 const nodeStore = useNodeStore();
-const searchStore = useSearchingStore();
 const viewStore = useViewStore();
-
-const noMenuLabel = ref('');
-
-onMounted(() => {
-  setTimeout(() => {
-    if (viewStore.isNoMenuView) {
-      noMenuLabel.value = document.querySelector('.o-markdown-body h1 .title')?.textContent || '';
-    }
-  }, 300);
-});
 
 // -------------------- 跳转 --------------------
 const router = useRouter();
@@ -47,11 +36,9 @@ const goToPage = (href: string) => {
       <!-- 文档聚合页 -->
       <OBreadcrumbItem :href="`/${locale}/`" @click.prevent="goToPage(`/${locale}/`)">{{ t('home.docCenter') }}</OBreadcrumbItem>
       <!-- 手册节点 -->
-      <OBreadcrumbItem v-if="nodeStore.manualNode && !searchStore.isSearching" class="manual-item">{{ nodeStore.manualNode.label }}</OBreadcrumbItem>
+      <OBreadcrumbItem v-if="nodeStore.manualNode" class="manual-item">{{ nodeStore.manualNode.label }}</OBreadcrumbItem>
       <!-- 当前节点 -->
-      <OBreadcrumbItem>{{
-        viewStore.isNoMenuView ? noMenuLabel : searchStore.isSearching ? t('docs.searchResult') : nodeStore.pageNode?.label
-      }}</OBreadcrumbItem>
+      <OBreadcrumbItem>{{ viewStore.isNoMenuView ? page.title || '-' : nodeStore.pageNode?.label }}</OBreadcrumbItem>
     </OBreadcrumb>
   </div>
 </template>
