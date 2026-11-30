@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vitepress';
 import { OPlusConfigProvider, OCookieNotice } from '@opendesign-plus/components';
 import { OScroller } from '@opensig/opendesign';
 
 import AppHeader from '@/components/header/AppHeader.vue';
+import HomeFooter from './views/home/components/HomeFooter.vue';
 import TheDoc from '@/views/doc/TheDoc.vue';
 
 import { scrollToTop } from '@/utils/common';
 import { useLocale } from '@/composables/useLocale';
 import { useViewStore } from '@/stores/view';
 import { useAppearance } from '@/stores/common';
-import HomeFooter from './views/home/components/HomeFooter.vue';
 
 const { locale } = useLocale();
 const viewStore = useViewStore();
@@ -34,24 +34,20 @@ watch(
     cookieRef.value?.check();
   }
 );
-
-// ================ header ================
-const appHeaderRef = useTemplateRef('appHeaderRef');
-const headerHeight = computed(() => appHeaderRef.value?.height.toString() ?? '72');
 </script>
 
 <template>
   <OPlusConfigProvider :locale="locale" :theme="commonStore.theme === 'dark' ? 'dark' : 'light'">
     <ClientOnly>
-      <AppHeader ref="appHeaderRef" class="ly-header" :class="{ 'ly-header-hidden': !viewStore.isPageLoaded }" />
+      <AppHeader class="ly-header" :class="{ 'ly-header-hidden': !viewStore.isPageLoaded }" />
     </ClientOnly>
-    <OScroller show-type="hover" disabled-x auto-update-on-scroll-size>
-      <main class="ly-main" :class="{ 'ly-main-hidden': !viewStore.isPageLoaded }" :style="{ marginTop: `${headerHeight ?? '72'}px` }">
-        <Content v-if="viewStore.isHomeView || viewStore.isCustomView" />
-        <TheDoc v-else />
-      </main>
-      <HomeFooter v-if="viewStore.isHomeView" />
-    </OScroller>
+    <main class="ly-main" :class="{ 'ly-main-hidden': !viewStore.isPageLoaded }">
+      <OScroller v-if="viewStore.isHomeView || viewStore.isCustomView" show-type="hover" disabled-x auto-update-on-scroll-size>
+        <Content />
+        <HomeFooter v-if="viewStore.isHomeView" />
+      </OScroller>
+      <TheDoc v-else />
+    </main>
 
     <OCookieNotice
       ref="cookieRef"
@@ -67,7 +63,6 @@ const headerHeight = computed(() => appHeaderRef.value?.height.toString() ?? '72
 #app {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--o-color-fill1);
   color: var(--o-color-info1);
 
   --vw100: 100vw;
@@ -77,26 +72,30 @@ const headerHeight = computed(() => appHeaderRef.value?.height.toString() ?? '72
   --layout-header-max-width: 1568px;
   --layout-header-padding: 40px;
   --layout-header-breadcrumb-height: 24px;
-  --layout-header-breadcrumb-margin-bottom: 24px;
+  --layout-header-breadcrumb-margin-bottom: 12px;
 
   --layout-content-max-width: 1568px;
   --layout-content-padding: 40px;
 
-  --layout-doc-padding-top: 32px;
-  --layout-doc-padding-bottom: 24px;
+  --layout-doc-padding-top: 16px;
+  --layout-doc-padding-bottom: var(--o-gap-12px);
 
   --layout-footer-height: 474px;
   --layout-screen-height: 100vh;
-  --layout-content-min-height: var(--layout-screen-height);
+  --layout-content-min-height: calc(var(--layout-screen-height) - var(--layout-header-height));
 
   @include respond('<=laptop') {
-    --layout-header-height: 64px;
     --layout-header-max-width: 100%;
     --layout-header-padding: 97px;
     --layout-header-breadcrumb-height: 18px;
     --layout-content-max-width: 100%;
     --layout-content-padding: 97px;
+    --layout-doc-padding-top: 12px;
     --layout-footer-height: 438px;
+  }
+
+  @include respond('<=laptop_s') {
+    --layout-header-height: 64px;
   }
 
   @include respond('<=pad') {
@@ -107,7 +106,7 @@ const headerHeight = computed(() => appHeaderRef.value?.height.toString() ?? '72
   }
 
   @include respond('<=pad_v') {
-    --layout-header-height: 48px;
+    --layout-doc-padding-top: 16px;
   }
 
   @include respond('phone') {
@@ -123,13 +122,8 @@ const headerHeight = computed(() => appHeaderRef.value?.height.toString() ?? '72
 
 <style lang="scss" scoped>
 .o-scroller {
-  height: var(--layout-content-min-height);
-  background-color: var(--o-color-fill1);
-}
-
-.ly-header,
-.ly-main {
-  transition: opacity var(--o-duration-m2) var(--o-easing-standard-in);
+  height: 100%;
+  background-color: var(--o-color-fill2);
 }
 
 .ly-header-hidden {
@@ -137,6 +131,8 @@ const headerHeight = computed(() => appHeaderRef.value?.height.toString() ?? '72
 }
 
 .ly-main {
+  height: var(--layout-screen-height);
+  padding-top: var(--layout-header-height);
   background-color: var(--o-color-fill1);
 }
 

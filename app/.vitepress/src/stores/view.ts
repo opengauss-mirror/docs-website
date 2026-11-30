@@ -5,9 +5,6 @@ import { defineStore } from 'pinia';
 export const useViewStore = defineStore('view', () => {
   const { page, frontmatter } = useData();
 
-  // sider宽度
-  const siderWidth = ref(272);
-
   // 容器是否在滚动
   const isScrolling = ref(false);
 
@@ -29,7 +26,6 @@ export const useViewStore = defineStore('view', () => {
 
   return {
     isPageLoaded,
-    siderWidth,
     isScrolling,
     isHomeView,
     isCustomView,

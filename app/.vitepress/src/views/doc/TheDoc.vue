@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { ref, watch } from 'vue';
+
+import { ODocLayout } from '@opendesign-plus/components';
 
 import DocBreadCrumb from './components/DocBreadCrumb.vue';
 import DocSearchResult from './components/DocSearchResult.vue';
@@ -8,24 +10,24 @@ import DocFooter from './components/DocFooter.vue';
 import DocSider from './components/DocSider.vue';
 import DocAnchor from './components/DocAnchor.vue';
 import DocFloat from './components/DocFloat.vue';
+import DocVersionMobile from './components/DocVersionMobile.vue';
 
 import { useSearchingStore } from '@/stores/common';
 import { useScreen } from '@/composables/useScreen';
+import { useLocale } from '@/composables/useLocale';
 import { useViewStore } from '@/stores/view';
 import { useNodeStore } from '@/stores/node';
+import { useVersionStore } from '@/stores/version';
 
-const { isPhone, lePad, leLaptop } = useScreen();
+const { isPhone, lePad, lePadV } = useScreen();
+const { t } = useLocale();
 const searchStore = useSearchingStore();
 const viewStore = useViewStore();
 const nodeStore = useNodeStore();
+const versionStore = useVersionStore();
 
-const docSiderWidth = computed(() => {
-  if (viewStore.isNoMenuView) {
-    return leLaptop.value ? '0px' : '126px';
-  }
-
-  return lePad.value ? `272px` : `${viewStore.siderWidth}px`;
-});
+// 目录折叠状态：初始为 undefined 时由 ODocLayout 按断点默认处理（≤1200px 收起）
+const collapsed = ref<boolean | undefined>(undefined);
 
 watch(
   () => nodeStore.currentNode,
@@ -33,6 +35,10 @@ watch(
     viewStore.isNoMenuView = !val;
     if (viewStore.isNoMenuView) {
       viewStore.isPageLoaded = true;
+    }
+    // pad 端及以下，路由切换后自动收起目录
+    if (val && lePad.value) {
+      collapsed.value = true;
     }
   },
   {
@@ -42,124 +48,67 @@ watch(
 </script>
 
 <template>
-  <div class="ly-container" :class="{ 'no-menu': viewStore.isNoMenuView }">
-    <!-- 文档左侧内容 -->
-    <DocSider v-if="!viewStore.isNoMenuView" />
+  <ODocLayout v-model:collapsed="collapsed" class="ly-container" :has-sider="!viewStore.isNoMenuView">
+    <!-- 文档左侧目录 -->
+    <template v-if="!viewStore.isNoMenuView" #sider>
+      <DocSider />
+    </template>
 
-    <!-- 文档右侧内容 -->
-    <div class="ly-doc">
-      <ClientOnly>
-        <DocBreadCrumb v-if="!isPhone" />
+    <!-- 文档中间内容 -->
+    <template #content="{ scroller }">
+      <div class="ly-doc">
+        <ClientOnly>
+          <DocBreadCrumb v-if="!lePadV && !searchStore.isSearching" />
+        </ClientOnly>
+        <DocSearchResult v-if="searchStore.isSearching" :scroller="scroller" />
+        <DocContent />
+        <DocFooter />
+      </div>
+    </template>
+
+    <!-- 锚点 -->
+    <template #anchor="{ scroller }">
+      <ClientOnly v-if="!searchStore.isSearching && !isPhone && scroller">
+        <DocAnchor :scroller="scroller" />
       </ClientOnly>
-      <DocSearchResult v-if="searchStore.isSearching" />
-      <DocContent v-else />
-      <DocFooter />
-    </div>
+    </template>
 
-    <ClientOnly>
-      <!-- 锚点 -->
-      <DocAnchor v-if="!searchStore.isSearching && !isPhone" />
-      <!-- 悬浮组件 -->
-      <DocFloat />
-    </ClientOnly>
-  </div>
+    <!-- 悬浮组件 -->
+    <template #float="{ scroller }">
+      <ClientOnly>
+        <DocFloat :scroller="scroller" />
+      </ClientOnly>
+    </template>
+
+    <!-- 手机端目录 header -->
+    <template #header-title>
+      <span class="ly-doc-header-title">{{ nodeStore.manualNode?.label || t('common.docCenter') }}</span>
+    </template>
+    <template #header-right>
+      <DocVersionMobile v-if="versionStore.version !== 'common'" :version="versionStore.prefixVersion" />
+    </template>
+  </ODocLayout>
 </template>
 
-<style lang="scss">
-.ly-container {
-  --layout-doc-content-max-width: 1262px;
-  --layout-doc-content-padding-top: 32px;
-  --layout-doc-content-padding-right: 70px;
-  --layout-doc-content-padding-bottom: 32px;
-  --layout-doc-content-padding-left: 32px;
-
-  // 菜单左间距
-  --layout-doc-menu-offset-left: max(calc(64px + (var(--vw100) - 1920px) / 2), 64px);
-  // 菜单宽度
-  --layout-doc-menu-width: v-bind(docSiderWidth);
-  // 菜单文档间距
-  --layout-doc-menu-gap: 32px;
-
-  // 锚点宽度
-  --layout-doc-anchor-width: 194px;
-  // 锚点顶部间距
-  --layout-doc-anchor-top: 160px;
-  // 锚点文档间距
-  --layout-doc-anchor-gap: 32px;
-  // 锚点右间距
-  --layout-doc-anchor-offset-right: max(calc(64px + (var(--vw100) - 1920px) / 2), 64px);
-
-  // 文档左间距
-  --layout-doc-offset-left: calc(var(--layout-doc-menu-width) + var(--layout-doc-menu-offset-left) + var(--layout-doc-menu-gap));
-  // 文档右间距
-  --layout-doc-offset-right: calc(var(--layout-doc-anchor-width) + var(--layout-doc-anchor-offset-right) + var(--layout-doc-anchor-gap));
-
-  // 文档内容最小高度
-  --layout-doc-content-min-height: calc(
-    100vh - var(--layout-header-height) - var(--layout-doc-padding-top) - var(--layout-doc-padding-bottom) - var(--layout-header-breadcrumb-height) - var(
-        --layout-header-breadcrumb-margin-bottom
-      ) - var(--layout-doc-content-padding-top)
-  );
-
-  @include respond('<=laptop') {
-    --layout-doc-content-max-width: 1440px;
-    --layout-doc-content-padding-top: 24px;
-    --layout-doc-content-padding-right: 40px;
-    --layout-doc-content-padding-bottom: 24px;
-    --layout-doc-content-padding-left: 40px;
-    --layout-doc-menu-offset-left: max(calc(40px + (var(--vw100) - 1920px) / 2), 40px);
-    --layout-doc-menu-gap: 24px;
-    --layout-doc-anchor-width: 218px;
-    --layout-doc-anchor-top: 154px;
-    --layout-doc-offset-right: 112px;
-  }
-
-  @include respond('<=pad') {
-    --layout-doc-content-max-width: 1076px;
-    --layout-doc-content-padding-top: 12px;
-    --layout-doc-content-padding-right: 40px;
-    --layout-doc-content-padding-bottom: 12px;
-    --layout-doc-content-padding-left: 40px;
-    --layout-doc-menu-offset-left: max(calc(2px + (var(--vw100) - 1920px) / 2), 32px);
-    --layout-doc-menu-gap: 32px;
-    --layout-doc-offset-left: var(--layout-doc-menu-gap);
-    --layout-doc-offset-right: 92px;
-    --layout-doc-width: min(1200px, calc(var(--vw100) - var(--layout-doc-menu-offset-left) - var(--layout-doc-offset-right)));
-  }
-  @include respond('phone') {
-    --layout-doc-content-padding-top: 12px;
-    --layout-doc-content-padding-right: 12px;
-    --layout-doc-content-padding-bottom: 12px;
-    --layout-doc-content-padding-left: 12px;
-    --layout-doc-menu-offset-left: max(calc(24px + (var(--vw100) - 1920px) / 2), 24px);
-    --layout-doc-menu-gap: 24px;
-    --layout-doc-offset-left: var(--layout-doc-menu-gap);
-    --layout-doc-offset-right: var(--layout-doc-menu-gap);
-    --layout-doc-width: min(1200px, calc(var(--vw100) - var(--layout-doc-menu-offset-left) * 2));
-  }
-}
-
-.ly-container.no-menu {
-  --layout-doc-anchor-offset-right: max(calc(200px + (var(--vw100) - 1920px) / 2), 64px);
-}
-</style>
-
 <style lang="scss" scoped>
+:deep(.o-doc-layout-content) {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 .ly-doc {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   padding-top: var(--layout-doc-padding-top);
   padding-bottom: var(--layout-doc-padding-bottom);
-  margin-left: var(--layout-doc-offset-left);
-  margin-right: var(--layout-doc-offset-right);
-  max-width: var(--layout-doc-content-max-width);
-
-  @include respond('phone') {
-    padding-top: calc(var(--layout-doc-padding-top) + 40px);
-  }
 }
 
-.ly-doc-no-menu {
-  max-width: var(--layout-doc-content-max-width);
-  margin: 0 auto;
+.ly-doc-header-title {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
 }
 </style>

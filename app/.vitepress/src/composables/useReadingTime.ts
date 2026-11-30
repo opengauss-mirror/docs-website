@@ -54,7 +54,7 @@ const useReadingTimenew = () => {
   const updateObserver = () => {
     if (!obs) return;
     obs.disconnect();
-    const mdContent = document.querySelector('.doc-body > .markdown-body > div');
+    const mdContent = document.querySelector('.o-markdown-body');
     if (!mdContent) return;
     sections = [];
     for (const element of mdContent.children) {

@@ -6,7 +6,6 @@ import FeedbackPrIssue from './FeedbackPrIssue.vue';
 import { useLocale } from '@/composables/useLocale';
 
 const { t } = useLocale();
-const feedbackRef = ref<HTMLElement>();
 </script>
 
 <template>
@@ -19,10 +18,11 @@ const feedbackRef = ref<HTMLElement>();
 
 <style lang="scss" scoped>
 .feedback-box {
-  width: 100%;
+  width: 48px;
   height: 104px;
   background-image: url(@/assets/category/feedback/feedback-bg.png);
-  background-size: 100%;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
   margin-bottom: 12px;
   box-shadow: var(--e-shadow-l2);
   user-select: none;
@@ -32,6 +32,10 @@ const feedbackRef = ref<HTMLElement>();
   align-items: center;
   letter-spacing: 4px;
   cursor: pointer;
+
+  @include respond('<=laptop') {
+    width: 40px;
+  }
 }
 
 .feedback-box:hover {

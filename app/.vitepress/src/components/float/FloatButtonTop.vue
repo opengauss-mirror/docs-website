@@ -1,21 +1,44 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { OIcon } from '@opensig/opendesign';
 
 import IconTop from '~icons/app/icon-top.svg';
 
 import { scrollToTop } from '@/utils/common';
 
+const props = defineProps<{ scroller?: HTMLElement }>();
+
 const showBackTop = ref(false);
-const oscrollerDom = ref();
+const oscrollerDom = ref<HTMLElement>();
 
 const onScroll = () => {
-  showBackTop.value = oscrollerDom.value.scrollTop > document.body.clientHeight;
+  showBackTop.value = (oscrollerDom.value?.scrollTop ?? 0) > document.body.clientHeight;
 };
 
-onMounted(() => {
-  oscrollerDom.value = document.querySelector('#app > .o-scroller > .o-scroller-container');
+const bindScroller = (el?: HTMLElement | null) => {
+  if (oscrollerDom.value === el) return;
+  oscrollerDom.value?.removeEventListener('scroll', onScroll);
+  oscrollerDom.value = el ?? undefined;
   oscrollerDom.value?.addEventListener('scroll', onScroll);
+  onScroll();
+};
+
+// scroller 由 ODocLayout 在 onMounted 后通过插槽传出，需 watch 接住
+watch(
+  () => props.scroller,
+  (el) => {
+    if (el) {
+      bindScroller(el);
+    }
+  }
+);
+
+onMounted(() => {
+  if (props.scroller) {
+    bindScroller(props.scroller);
+  } else {
+    bindScroller(document.querySelector('.ly-main > .o-scroller > .o-scroller-container'));
+  }
 });
 
 onBeforeUnmount(() => {
@@ -23,14 +46,20 @@ onBeforeUnmount(() => {
 });
 
 const topTop = () => {
-  if (showBackTop.value) {
+  if (!showBackTop.value) {
+    return;
+  }
+
+  if (oscrollerDom.value) {
+    oscrollerDom.value.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
     scrollToTop(0);
   }
-}
+};
 </script>
 
 <template>
-  <div class="float-btn-top" :class="{ 'float-btn-top-hidden': !showBackTop }"  @click="topTop">
+  <div class="float-btn-top" :class="{ 'float-btn-top-hidden': !showBackTop }" @click="topTop">
     <OIcon class="icon-top">
       <IconTop />
     </OIcon>
@@ -49,6 +78,10 @@ const topTop = () => {
   color: var(--o-color-info1);
   cursor: pointer;
 
+  @include respond('<=laptop') {
+    padding: 8px;
+  }
+
   @include respond('phone') {
     margin-top: 8px;
   }
@@ -59,9 +92,9 @@ const topTop = () => {
   cursor: default;
 }
 
-[data-o-theme='g.dark'] {
+@include in-dark {
   .float-btn-top {
-    border: 1px solid var(--o-color-control4-light);
+    border: 1px solid var(--o-color-control4);
   }
 }
 

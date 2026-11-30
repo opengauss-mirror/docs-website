@@ -89,9 +89,16 @@ const floatData = ref([
   width: 48px;
   height: 48px;
   padding: 12px;
+  margin-top: 8px;
   background-color: var(--o-color-fill2);
   border-radius: var(--o-radius-xs);
   box-shadow: var(--o-shadow-2);
+
+  @include respond('<=laptop') {
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+  }
 
   .icon {
     font-size: 24px;
@@ -123,6 +130,12 @@ const floatData = ref([
     .o-link:not(:last-child) {
       margin-bottom: 12px;
     }
+  }
+}
+
+@include in-dark {
+  .float-btn-items-docs-mobile {
+    border: 1px solid var(--o-color-control4);
   }
 }
 </style>

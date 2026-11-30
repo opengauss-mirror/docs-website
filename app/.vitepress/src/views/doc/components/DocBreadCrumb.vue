@@ -20,7 +20,7 @@ const noMenuLabel = ref('');
 onMounted(() => {
   setTimeout(() => {
     if (viewStore.isNoMenuView) {
-      noMenuLabel.value = document.querySelector('.markdown-body h1 .title')?.textContent || '';
+      noMenuLabel.value = document.querySelector('.o-markdown-body h1 .title')?.textContent || '';
     }
   }, 300);
 });
@@ -60,6 +60,7 @@ const goToPage = (href: string) => {
 .breadcrumb {
   height: var(--layout-header-breadcrumb-height);
   margin-bottom: var(--layout-header-breadcrumb-margin-bottom);
+  padding-left: var(--o-gap-16px);
 
   .manual-item {
     --breadcrumb-color-hover: var(--breadcrumb-color);

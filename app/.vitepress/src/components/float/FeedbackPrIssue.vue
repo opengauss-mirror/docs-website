@@ -142,6 +142,9 @@ const reportFeedbackClick = (type: 'pr' | 'issue') => {
     @include text1;
 
     .o-icon {
+      --icon-btn-color: var(--o-color-primary1);
+      --icon-btn-color-hover: var(--o-color-primary2);
+      --icon-btn-color-active: var(--o-color-primary3);
       @include text1;
     }
 

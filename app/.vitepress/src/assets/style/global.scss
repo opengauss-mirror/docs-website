@@ -11,63 +11,67 @@ html {
   --el-box-shadow-light: var(--o-shadow-2);
   --el-color-primary: var(--o-color-primary1) !important;
 
-  --o-gap-1: 4px;
-  --o-gap-2: 8px;
-  --o-gap-3: 12px;
-  --o-gap-4: 16px;
-  --o-gap-5: 24px;
-  --o-gap-6: 32px;
-  --o-gap-7: 40px;
-  --o-gap-8: 48px;
-  --o-gap-9: 64px;
-  --o-gap-10: 72px;
+  --o-gap-4px: 4px;
+  --o-gap-8px: 8px;
+  --o-gap-12px: 12px;
+  --o-gap-16px: 16px;
+  --o-gap-24px: 24px;
+  --o-gap-32px: 32px;
+  --o-gap-40px: 40px;
+  --o-gap-48px: 48px;
+  --o-gap-64px: 64px;
+  --o-gap-72px: 72px;
 
   @include respond('<=laptop') {
-    --o-gap-1: 4px;
-    --o-gap-2: 8px;
-    --o-gap-3: 8px;
-    --o-gap-4: 12px;
-    --o-gap-5: 16px;
-    --o-gap-6: 24px;
-    --o-gap-7: 24px;
-    --o-gap-8: 40px;
-    --o-gap-9: 48px;
-    --o-gap-10: 56px;
+    --o-gap-4px: 4px;
+    --o-gap-8px: 8px;
+    --o-gap-12px: 8px;
+    --o-gap-16px: 12px;
+    --o-gap-24px: 16px;
+    --o-gap-32px: 24px;
+    --o-gap-40px: 24px;
+    --o-gap-48px: 40px;
+    --o-gap-64px: 48px;
+    --o-gap-72px: 56px;
   }
 
   @include respond('<=pad') {
-    --o-gap-1: 4px;
-    --o-gap-2: 8px;
-    --o-gap-3: 8px;
-    --o-gap-4: 8px;
-    --o-gap-5: 12px;
-    --o-gap-6: 16px;
-    --o-gap-7: 16px;
-    --o-gap-8: 24px;
-    --o-gap-9: 32px;
-    --o-gap-10: 40px;
+    --o-gap-4px: 4px;
+    --o-gap-8px: 8px;
+    --o-gap-12px: 8px;
+    --o-gap-16px: 8px;
+    --o-gap-24px: 12px;
+    --o-gap-32px: 16px;
+    --o-gap-40px: 16px;
+    --o-gap-48px: 24px;
+    --o-gap-64px: 32px;
+    --o-gap-72px: 40px;
   }
 
   @include respond('<=pad_v') {
-    --o-gap-1: 4px;
-    --o-gap-2: 8px;
-    --o-gap-3: 8px;
-    --o-gap-4: 16px;
-    --o-gap-5: 24px;
-    --o-gap-6: 28px;
-    --o-gap-7: 12px;
-    --o-gap-10: 32px;
+    --o-gap-4px: 4px;
+    --o-gap-8px: 8px;
+    --o-gap-12px: 8px;
+    --o-gap-16px: 8px;
+    --o-gap-24px: 12px;
+    --o-gap-32px: 12px;
+    --o-gap-40px: 12px;
+    --o-gap-48px: 16px;
+    --o-gap-64px: 24px;
+    --o-gap-72px: 32px;
   }
 
   @include respond('phone') {
-    --o-gap-1: 4px;
-    --o-gap-2: 8px;
-    --o-gap-3: 12px;
-    --o-gap-4: 16px;
-    --o-gap-5: 24px;
-    --o-gap-6: 28px;
-    --o-gap-7: 12px;
-    --o-gap-10: 32px;
+    --o-gap-4px: 4px;
+    --o-gap-8px: 8px;
+    --o-gap-12px: 8px;
+    --o-gap-16px: 8px;
+    --o-gap-24px: 12px;
+    --o-gap-32px: 12px;
+    --o-gap-40px: 12px;
+    --o-gap-48px: 16px;
+    --o-gap-64px: 24px;
+    --o-gap-72px: 32px;
   }
 }
 
@@ -75,7 +79,6 @@ html {
   svg {
     width: 1em;
     height: 1em;
-    fill: currentColor;
   }
 }
 

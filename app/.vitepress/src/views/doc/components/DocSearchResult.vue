@@ -1,35 +1,39 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute } from 'vitepress';
-import { OIcon, OBreadcrumb, OBreadcrumbItem, OPagination, OLoading, ODivider, isClient } from '@opensig/opendesign';
+import { isClient } from '@opensig/opendesign';
+import { OSearchDocResult, OSearchResultItem } from '@opendesign-plus/components';
+import { useScreen } from '@opendesign-plus/composables';
 
 import ResultEmpty from '@/components/ResultEmpty.vue';
-import IconChevronRight from '~icons/app/icon-chevron-right.svg';
 
 import { getSearchDocs } from '@/api/api-search';
 import type { SearchDocItemT } from '@/@types/type-search';
-import { useScreen } from '@/composables/useScreen';
 import { useLocale } from '@/composables/useLocale';
 import { useSearchingStore } from '@/stores/common';
 import { scrollToTop } from '@/utils/common';
 import { useNodeStore } from '@/stores/node';
 import { findNode, findPrevNode } from '@/utils/tree';
 
+defineProps<{ scroller?: HTMLElement }>();
+
 const result = ref<SearchDocItemT[]>([]);
 const route = useRoute();
 const { t, locale } = useLocale();
+const { lePadV } = useScreen();
 const searchStore = useSearchingStore();
-const { lePad } = useScreen();
 const nodeStore = useNodeStore();
 
 // 分页数据
 const total = ref(0);
 const currentPage = ref(1);
 const pagesize = ref(10);
-const pageSizes = ref([10, 20, 50]);
 
 // 是否加载loading
 const isLoading = ref(false);
+
+// 是否没有更多结果（移动端触底加载）
+const noMore = computed(() => result.value.length >= total.value);
 
 // ----------------------- 路由变化取消搜索状态 -----------------------
 watch(
@@ -90,12 +94,19 @@ const searchResult = async () => {
       });
     }
 
-    result.value = records;
+    if (currentPage.value > 1) {
+      result.value = [...result.value, ...records];
+    } else {
+      result.value = records;
+    }
     total.value = res?.obj?.count || 0;
   } catch {
     // nothing
   } finally {
     searchStore.setIsLoading(false);
+    if (!lePadV.value) {
+      scrollToTop(0, false);
+    }
   }
 };
 
@@ -117,22 +128,31 @@ watch(
 // ----------------------- 获取搜索结果数量及结果 -----------------------
 const searchDoc = () => {
   if (isClient) {
-    currentPage.value = 1;
-    searchResult();
+    if (currentPage.value === 1) {
+      searchResult();
+    } else {
+      // 页码重置后由分页 watch 统一触发请求，避免重复请求
+      currentPage.value = 1;
+    }
   }
 };
-// ----------------------- 分页 -----------------------
-const onChange = ({ page, pageSize }: { page: number; pageSize: number }) => {
-  searchStore.setCurrentPage(page);
-  currentPage.value = page;
-  pagesize.value = pageSize;
-  searchResult();
-  scrollToTop();
-};
 
-// -------------------- 跳转 --------------------
-const goToPage = (href: string) => {
-  window.open(href);
+// ----------------------- 分页（翻页滚动顶部，触底加载不滚动） -----------------------
+let pageChangeFromLoadMore = false;
+
+watch([currentPage, pagesize], () => {
+  searchStore.setCurrentPage(currentPage.value);
+  searchResult();
+  if (!pageChangeFromLoadMore) {
+    scrollToTop();
+  }
+  pageChangeFromLoadMore = false;
+});
+
+const loadMore = () => {
+  if (isLoading.value || noMore.value) return;
+  pageChangeFromLoadMore = true;
+  currentPage.value += 1;
 };
 
 // ------------埋点------------
@@ -151,58 +171,47 @@ const reportResultClick = (item: SearchDocItemT) => (ev: MouseEvent) => {
     service: 'search_docs',
   };
 };
+
+// ------------结果来源面包屑------------
+const getItemFrom = (item: SearchDocItemT) => item.sourceData?.map((node) => node.label);
 </script>
 <template>
   <div class="inner-search">
-    <!-- 搜索结果不为空 -->
-    <div v-if="total && !isLoading">
-      <div class="search-result">
-        <div class="search-tip">{{ t('docs.searchResult') }}</div>
-        <div v-for="item in result" class="search-result-item" :key="item.path">
-          <a :href="item.path" target="_blank"><div class="item-title" v-dompurify-html="item.title" v-analytics="reportResultClick(item)"></div></a>
-          <div class="item-content" v-dompurify-html="item?.textContent"></div>
-          <div class="item-footer">
-            <span class="source-tip">{{ t('docs.origin') }}：</span>
-            <OBreadcrumb>
-              <template #separator>
-                <OIcon>
-                  <IconChevronRight />
-                </OIcon>
-              </template>
-              <OBreadcrumbItem :href="`/${locale}/`" @click.prevent="goToPage(`/${locale}/`)">{{ t('common.docCenter') }}</OBreadcrumbItem>
-              <OBreadcrumbItem v-for="node in item.sourceData" :key="node.id">{{ node.label }}</OBreadcrumbItem>
-            </OBreadcrumb>
-            <ODivider class="search-divider" direction="v" />
-            <span class="source-tip">{{ t('docs.version') }}{{ item.version }}</span>
-          </div>
+    <OSearchDocResult
+      v-model:page="currentPage"
+      v-model:page-size="pagesize"
+      :items="result"
+      :loading="isLoading"
+      :total="total"
+      :no-more="noMore"
+      :scroll-container="scroller"
+      hide-sort
+      class="search-result-card"
+      @reach-bottom="loadMore"
+      @back="searchStore.isSearching = false"
+    >
+      <template #list="{ items }">
+        <OSearchResultItem
+          v-for="item in items"
+          :key="item.path"
+          v-analytics="reportResultClick(item)"
+          :title="item.title"
+          :detail="item.textContent"
+          :href="item.path"
+          :from="getItemFrom(item)"
+          :version="item.version"
+        />
+      </template>
+      <template #empty>
+        <div class="empty-wrapper">
+          <ResultEmpty
+            :description="t('docs.noResultText')"
+            :style="{ '--result-image-width': '230px', '--result-image-height': 'auto' }"
+          >
+          </ResultEmpty>
         </div>
-      </div>
-      <!-- 分页器-->
-      <OPagination
-        class="search-pagination"
-        :total="total"
-        :page="currentPage"
-        :page-size="pagesize"
-        :page-sizes="pageSizes"
-        :simple="lePad"
-        :show-more="false"
-        show-total
-        @change="onChange"
-      />
-    </div>
-    <!-- loading -->
-    <ClientOnly>
-      <OLoading v-model:visible="isLoading" wrapper=".inner-search" :mask="false" />
-    </ClientOnly>
-    <!-- 搜索结果为空 -->
-    <div class="no-result-wrapper search-result" v-if="!total && !isLoading">
-      <div class="no-result-header">
-        <div class="search-tip">{{ t('docs.searchResult') }}</div>
-      </div>
-      <div class="no-result-content">
-        <ResultEmpty :description="t('docs.noResultText')" :style="{ '--result-image-width': '230px', '--result-image-height': 'auto' }"> </ResultEmpty>
-      </div>
-    </div>
+      </template>
+    </OSearchDocResult>
   </div>
 </template>
 
@@ -212,146 +221,15 @@ const reportResultClick = (item: SearchDocItemT) => (ev: MouseEvent) => {
   min-height: calc(100vh - var(--layout-header-height) - 128px);
 }
 
-.search-result {
-  background-color: var(--o-color-fill2);
-  padding: 24px 40px;
-  overflow: hidden;
+.search-result-card {
   border-radius: 8px;
-  min-height: calc(var(--layout-doc-content-min-height) - 64px);
-}
-.search-tip {
-  @include h1;
-  color: var(--o-color-info1);
-  font-weight: 500;
-}
-.search-total {
-  @include tip1;
-  color: var(--o-color-info3);
-  span {
-    color: var(--o-color-info3) !important;
-  }
-}
-.search-sort .o-dropdown {
-  @include tip1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-
-  .o-icon {
-    margin-left: var(--o-gap-2);
-  }
+  --o-search-doc-result-content-min-height: calc(var(--layout-doc-content-min-height) - 64px);
 }
 
-.source-tip {
-  opacity: 0.6;
-}
-
-.search-result-item {
-  margin-top: 32px;
-}
-
-.item-title {
-  color: var(--o-color-info1);
-  font-weight: 500;
-  @include h4;
-
-  @include hover {
-    color: var(--o-color-link1);
-  }
-}
-
-.item-content {
-  margin: 8px 0;
-  @include tip1-response-max-height;
-  overflow: hidden;
-  position: relative;
-  opacity: 0.8;
-
-  &:after {
-    background-image: linear-gradient(90deg, hsla(0, 0%, 93%, 0), hsla(0, 0%, 100%, 0.8) 59%, #fff 100%);
-    bottom: 0;
-    content: '';
-    height: 22px;
-    pointer-events: none;
-    position: absolute;
-    right: 0;
-    width: 4em;
-  }
-}
-
-@include in-dark {
-  .item-content {
-    &:after {
-      width: 12em;
-      background-image: linear-gradient(90deg, rgba(36, 36, 39, 0) 31%, #242427 97%);
-    }
-  }
-}
-
-:deep(.search-result span:not(.item-footer span)) {
-  color: var(--o-color-link1);
-}
-.item-footer {
-  display: flex;
-  align-items: center;
-  @include tip2;
-}
-.o-breadcrumb-item {
-  --breadcrumb-seperator-size: 16px;
-  @include tip2;
-}
-
-.o-pagination {
-  margin-top: var(--o-gap-6);
-  margin-bottom: var(--o-gap-5);
-  display: flex;
-  justify-content: flex-end;
-
-  @include respond('<=pad') {
-    justify-content: center;
-  }
-}
-
-.no-result-content {
+.empty-wrapper {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: calc(100vh - var(--layout-header-height) - 220px);
-  overflow: hidden;
-}
-
-@include respond('<=laptop') {
-  .search-result {
-    padding: 24px;
-  }
-
-  .search-result-item {
-    margin-top: 24px;
-  }
-}
-
-@include respond('<=pad') {
-  .search-result {
-    padding: 16px;
-  }
-
-  .search-result-item {
-    margin-top: 16px;
-  }
-}
-
-:deep(.o-breadcrumb) {
-  --breadcrumb-color-selected: var(--o-color-info3);
-}
-
-.o-breadcrumb-item:last-child {
-  :deep(.o-breadcrumb-item-label) {
-    cursor: pointer;
-  }
-}
-
-.search-divider {
-  height: 12px;
+  min-height: calc(100vh - var(--layout-header-height) - 220px);
 }
 </style>

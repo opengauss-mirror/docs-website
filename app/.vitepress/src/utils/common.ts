@@ -41,7 +41,7 @@ export function getUrlParams(url: string) {
  */
 export const scrollToTop = (top: number = 0, smooth: boolean = true) => {
   if (isClient) {
-    const dom = document.querySelector('#app > .o-scroller > .o-scroller-container');
+    const dom = document.querySelector('.ly-main > .o-scroller > .o-scroller-container');
     dom?.scrollTo({
       top,
       behavior: smooth ? 'smooth' : 'instant',

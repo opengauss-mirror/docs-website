@@ -63,10 +63,11 @@ const floatData = ref([
       v-model:feedback="feedbackDocStore.feedback"
       :submit-data="feedbackDocStore.submitRate"
       :submit-issue="feedbackDocStore.submitIssue"
+      position="left"
       @close="feedbackDocStore.reset"
     />
 
-    <ODivider :style="{ '--o-divider-gap': '12px' }" />
+    <ODivider class="nav-divider" />
 
     <div class="nav-item">
       <OIcon ref="issuebackRef" id="issueback">
@@ -103,6 +104,9 @@ const floatData = ref([
 </template>
 
 <style lang="scss" scoped>
+.dark-nav {
+  border: 1px solid var(--o-color-control4);
+}
 .o-icon {
   font-size: 24px;
 }
@@ -114,6 +118,17 @@ const floatData = ref([
   background-color: var(--o-color-fill2);
   border-radius: var(--o-radius-xs);
   box-shadow: var(--o-shadow-2);
+
+  @include respond('<=laptop') {
+    padding: 8px;
+  }
+}
+.nav-divider {
+  --o-divider-gap: 12px;
+
+  @include respond('<=laptop') {
+    --o-divider-gap: 8px;
+  }
 }
 .nav-item {
   display: flex;

@@ -13,12 +13,14 @@ import { useScreen } from '@/composables/useScreen';
 import headerData from '@/config/header';
 import { useElementSize } from '@vueuse/core';
 import { useLocale } from '@/composables/useLocale';
-import { isPageExist } from '@/api/api-common.js';
+import { isPageExist } from '@/api/api-common';
+import { useViewStore } from '@/stores/view';
 
 const { locale } = useLocale();
 const { lePadV } = useScreen();
 const appearanceStore = useAppearance();
 const router = useRouter();
+const viewStore = useViewStore();
 
 const navData = computed(() => headerData.nav[locale.value as 'zh' | 'en']);
 
@@ -40,7 +42,7 @@ const changeLanguage: (arg: { id: string }) => void = async ({ id }) => {
 // Logo主题判断
 const logo = computed(() => (appearanceStore.theme === 'light' ? logoLight : logoDark));
 
-const goHome = () => window.location.href = `${import.meta.env.VITE_MAIN_DOMAIN_URL}/${locale.value}/`;
+const goHome = () => (window.location.href = `${import.meta.env.VITE_MAIN_DOMAIN_URL}/${locale.value}/`);
 
 const headerRef = useTemplateRef('headerRef');
 const headerMobileRef = useTemplateRef('headerMobileRef');
@@ -51,13 +53,20 @@ const headerWrap = computed(() => {
 
 const { height } = useElementSize(headerWrap);
 
-defineExpose({ 
-  height
+defineExpose({
+  height,
 });
 </script>
 
 <template>
-  <OHeaderMobile v-if="lePadV" ref="headerMobileRef" active-index="document" :logo="logo" :nav-data="navData">
+  <OHeaderMobile
+    v-if="lePadV"
+    ref="headerMobileRef"
+    active-index="document"
+    :logo="logo"
+    :nav-data="navData"
+    :class="{ 'is-line': !viewStore.isHomeView && !viewStore.isCustomView }"
+  >
     <template #toolbar>
       <HeaderTools />
     </template>
@@ -172,6 +181,13 @@ defineExpose({
     :deep(.info-wrap) {
       margin: 5px 0 !important;
     }
+  }
+}
+
+.is-line {
+  :deep(.header-box) {
+    border-bottom: 1px solid var(--o-color-control4);
+    box-shadow: none;
   }
 }
 </style>
