@@ -8,19 +8,31 @@ const COOKIE_AGREED_STATUS = {
   NOT_SIGNED: "0", // 未签署
   ALL_AGREED: "1", // 同意所有cookie
   NECCESSARY_AGREED: "2", // 仅同意必要cookie
+  NOT_SHOW_BUT_AGREED: "3", // 不再提示但已同意（仅中文）
 };
 
+// 与 cookie-notice.js 对齐：cookie key 按语言区分
+const isEn = window.location.pathname.includes("/en/");
+const COOKIE_KEY = isEn ? "agreed-cookiepolicy-en" : "agreed-cookiepolicy-zh";
+
 const getUserCookieStatus = () => {
-  const cookieVal = document.cookie.match(/agreed-cookiepolicy=([^;]+);?/)?.[1];
-  if (!cookieVal) return;
-  const cookieStatusVal = cookieVal[0];
-  if (cookieStatusVal === COOKIE_AGREED_STATUS.ALL_AGREED) {
-    return COOKIE_AGREED_STATUS.ALL_AGREED;
-  } else if (cookieStatusVal === COOKIE_AGREED_STATUS.NECCESSARY_AGREED) {
-    return COOKIE_AGREED_STATUS.NECCESSARY_AGREED;
-  } else {
-    return COOKIE_AGREED_STATUS.NOT_SIGNED;
+  const cookieVal = document.cookie.match(
+    new RegExp(COOKIE_KEY + "=([^;]+)")
+  )?.[1];
+  if (isEn) {
+    const cookieStatusVal = cookieVal?.[0];
+    if (cookieStatusVal === COOKIE_AGREED_STATUS.ALL_AGREED) {
+      return COOKIE_AGREED_STATUS.ALL_AGREED;
+    } else if (cookieStatusVal === COOKIE_AGREED_STATUS.NECCESSARY_AGREED) {
+      return COOKIE_AGREED_STATUS.NECCESSARY_AGREED;
+    } else {
+      return COOKIE_AGREED_STATUS.NOT_SIGNED;
+    }
   }
+  // 中文：关闭提示（'3'）即视为同意所有cookie
+  return cookieVal === COOKIE_AGREED_STATUS.NOT_SHOW_BUT_AGREED
+    ? COOKIE_AGREED_STATUS.ALL_AGREED
+    : COOKIE_AGREED_STATUS.NOT_SIGNED;
 };
 
 const oa = new OpenAnalytics({
