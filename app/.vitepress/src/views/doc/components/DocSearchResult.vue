@@ -56,6 +56,34 @@ watch(
   }
 );
 
+// ----------------------- 单手册搜索范围（取 children id 最大公共前缀） -----------------------
+const getManualPath = () => {
+  const versionNode = nodeStore.versionNodes;
+  if (!versionNode || versionNode.type !== 'docs-single-manual-root') {
+    return undefined;
+  }
+
+  const ids = versionNode.children.map((child) => child.id);
+  if (!ids.length) {
+    return undefined;
+  }
+
+  let prefix = ids[0];
+  for (let i = 1; i < ids.length; i++) {
+    let len = 0;
+    while (len < prefix.length && len < ids[i].length && prefix[len] === ids[i][len]) {
+      len++;
+    }
+    prefix = prefix.slice(0, len);
+  }
+
+  // 公共前缀为单个文件路径（仅一个 child 时）则取到目录层级
+  const lastSlash = prefix.lastIndexOf('/');
+  const path = prefix.endsWith('.html') && lastSlash > 0 ? prefix.slice(0, lastSlash) : prefix;
+
+  return path.split('/').filter(Boolean).slice(3).join('/') || undefined;
+};
+
 // ----------------------- 获取搜索结果 -----------------------
 const searchResult = async () => {
   try {
@@ -65,7 +93,7 @@ const searchResult = async () => {
       lang: locale.value,
       page: currentPage.value,
       version: route.path.split('/')?.[3],
-      //path: url.replace(`/${locale.value}/`, '').replace('/index.html', '').replace('docs/latest/', '').replace('.html', ''),
+      path: getManualPath(),
     });
 
     let records: SearchDocItemT[] = [];
