@@ -18,8 +18,8 @@ importers:
         specifier: ^11.2.8
         version: 11.2.8(@vue/compiler-dom@3.5.34)(rollup@4.53.3)(typescript@5.2.2)(vite@7.2.6(@types/node@18.18.10)(sass@1.93.2)(yaml@2.9.1))(vue-i18n@11.4.22(vue@3.5.34(typescript@5.2.2)))(vue@3.5.34(typescript@5.2.2))
       '@opendesign-plus/components':
-        specifier: 0.0.1-rc.117
-        version: 0.0.1-rc.117(77c209ee0278917937791706440b0303)
+        specifier: 0.0.1-rc.129
+        version: 0.0.1-rc.129(77c209ee0278917937791706440b0303)
       '@opendesign-plus/composables':
         specifier: 0.0.1-rc.10
         version: 0.0.1-rc.10(@opensig/opendesign@1.2.7-sp3(@vueuse/core@14.3.0(vue@3.5.34(typescript@5.2.2)))(dayjs@1.11.19)(vue@3.5.34(typescript@5.2.2)))(@vueuse/core@14.3.0(vue@3.5.34(typescript@5.2.2)))(js-cookie@3.0.7)(markdown-it-anchor@9.2.0(@types/markdown-it@14.1.2)(markdown-it@14.3.3))(markdown-it-async@2.2.0)(pinia@2.1.6(typescript@5.2.2)(vue@3.5.34(typescript@5.2.2)))(shiki@2.5.0)(vue-i18n@11.4.22(vue@3.5.34(typescript@5.2.2)))
@@ -1094,11 +1094,11 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@opendesign-plus/components@0.0.1-rc.117':
-    resolution: {integrity: sha512-Ai3+aFFARs8rKL4JgjgfsF+c47OQJxjAV8t9CARfA4l4Zu8zRgYMAObaKODVNQDj1SKUcl6+Lfo1VbQURI4Ecw==}
+  '@opendesign-plus/components@0.0.1-rc.129':
+    resolution: {integrity: sha512-7cynjuB6bjmU/a461C0V6uU2GfAya+fcN7nO0OQxgFyew51RHsA69+pblsVMUHd9okHwnI0B62sEX6iM5JpENQ==}
     peerDependencies:
       '@opendesign-plus/composables': 0.0.1-rc.10
-      '@opendesign-plus/styles': 0.0.1-rc.4
+      '@opendesign-plus/styles': 0.0.1-rc.6
       '@opensig/opendesign': 1.2.7-sp2
       '@vueuse/core': ^14.0.0
       '@vueuse/shared': ^14.0.0
@@ -4591,7 +4591,7 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.19.1
 
-  '@opendesign-plus/components@0.0.1-rc.117(77c209ee0278917937791706440b0303)':
+  '@opendesign-plus/components@0.0.1-rc.129(77c209ee0278917937791706440b0303)':
     dependencies:
       '@opendesign-plus/composables': 0.0.1-rc.10(@opensig/opendesign@1.2.7-sp3(@vueuse/core@14.3.0(vue@3.5.34(typescript@5.2.2)))(dayjs@1.11.19)(vue@3.5.34(typescript@5.2.2)))(@vueuse/core@14.3.0(vue@3.5.34(typescript@5.2.2)))(js-cookie@3.0.7)(markdown-it-anchor@9.2.0(@types/markdown-it@14.1.2)(markdown-it@14.3.3))(markdown-it-async@2.2.0)(pinia@2.1.6(typescript@5.2.2)(vue@3.5.34(typescript@5.2.2)))(shiki@2.5.0)(vue-i18n@11.4.22(vue@3.5.34(typescript@5.2.2)))
       '@opendesign-plus/styles': 0.0.1-rc.6(@opensig/opendesign@1.2.7-sp3(@vueuse/core@14.3.0(vue@3.5.34(typescript@5.2.2)))(dayjs@1.11.19)(vue@3.5.34(typescript@5.2.2)))

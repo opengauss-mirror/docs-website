@@ -7,6 +7,7 @@ import { OScroller } from '@opensig/opendesign';
 import AppHeader from '@/components/header/AppHeader.vue';
 import HomeFooter from './views/home/components/HomeFooter.vue';
 import TheDoc from '@/views/doc/TheDoc.vue';
+import AppYear from '@/components/AppYear.vue';
 
 import { scrollToTop } from '@/utils/common';
 import { useLocale } from '@/composables/useLocale';
@@ -56,6 +57,10 @@ watch(
       :detail-url="`${HOME_URL}/${locale}/cookies/`"
       :cookie-domain="COOKIE_DOMAIN"
     />
+
+    <ClientOnly>
+      <AppYear />
+    </ClientOnly>
   </OPlusConfigProvider>
 </template>
 

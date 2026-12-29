@@ -57,6 +57,8 @@ export const OPENUBMC_URL = 'https://www.openubmc.cn';
 export const OPENFUYAO_URL = 'https://www.openfuyao.cn';
 // 用户问卷调研
 export const QUESTIONNAIRE_SURVEY = 'https://snic.gtsdata.huawei.com/datalinkpro/web/#/openFormFill?hashcode=fpTH9ritP6IMPdjfPhFfQ6yrVqGhWnSoTPVqdcvLj7A=';
+// 2026年报入口
+export const YEAR_2026 = 'https://summary.opengauss.org';
 
 export {
   OBS_Summit_PPT,
